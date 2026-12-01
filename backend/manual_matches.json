@@ -26,8 +26,8 @@
       "status": "finished",
       "score": "8 - 3",
       "followed": ["Félix Lebrun", "Alexis Lebrun", "Simon Gauzy"],
-      "broadcast": "YouTube ITTF / L'Équipe",
-      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "broadcast": "Rediffusion YouTube ITTF",
+      "url": "https://www.youtube.com/@ITTFWorld/search?query=France+Brazil+Mixed+Team+World+Cup+2026",
       "lequipe_url": "https://www.lequipe.fr/tv/",
       "vpn_required": false,
       "vpn_note": ""
@@ -42,8 +42,8 @@
       "status": "finished",
       "score": "8 - 0",
       "followed": ["Félix Lebrun", "Alexis Lebrun"],
-      "broadcast": "YouTube ITTF",
-      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "broadcast": "Rediffusion YouTube ITTF",
+      "url": "https://www.youtube.com/@ITTFWorld/search?query=France+Great+Britain+Mixed+Team+World+Cup+2026",
       "lequipe_url": "https://www.lequipe.fr/tv/",
       "vpn_required": false,
       "vpn_note": ""
@@ -58,8 +58,8 @@
       "status": "finished",
       "score": "8 - 4",
       "followed": ["Félix Lebrun", "Alexis Lebrun", "Simon Gauzy"],
-      "broadcast": "YouTube ITTF",
-      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "broadcast": "Rediffusion YouTube ITTF",
+      "url": "https://www.youtube.com/@ITTFWorld/search?query=France+India+Mixed+Team+World+Cup+2026",
       "lequipe_url": "https://www.lequipe.fr/tv/",
       "vpn_required": false,
       "vpn_note": ""

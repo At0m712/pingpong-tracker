@@ -1010,13 +1010,21 @@
       const vpnHtml = m.vpn_required
         ? `<span class="pill vpn">${m.vpn_note || 'VPN conseillé'}</span>`
         : '';
+      const replayHtml = m.status === 'finished'
+        ? `<span class="pill" style="border-color:rgba(212,175,55,0.55);background:rgba(212,175,55,0.14);color:var(--gold-soft);">Rediffusion ▶</span>`
+        : '';
+      const lequipeHtml = m.lequipe_url
+        ? `<span class="pill" style="border-color:rgba(214,31,38,0.6);background:rgba(214,31,38,0.16);color:#FCA5A5;">L'Équipe</span>`
+        : '';
       const timeHtml = m.status === 'live'
         ? `<span class="pill live"><span class="pulse-dot live"></span>EN DIRECT</span>`
-        : `<span class="mc-time">${formatCountdown(m)}</span>`;
+        : m.status === 'finished'
+          ? `<span class="pill">Terminé</span>`
+          : `<span class="mc-time">${formatCountdown(m)}</span>`;
       const meta = [...(m.followed || []), m.broadcast].filter(Boolean).join(' · ');
 
       return `
-        <a class="${cardCls}" href="${m.url || '#'}" target="_blank" rel="noopener">
+        <a class="${cardCls}" href="${m.url || m.lequipe_url || '#'}" target="_blank" rel="noopener">
           <div>
             <div class="mc-top">
               <span class="mc-comp">${m.competition || ''}</span>
@@ -1039,7 +1047,9 @@
           </div>
           <div class="mc-foot">
             <span>${meta}</span>
-            ${vpnHtml}
+            <span style="display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+              ${replayHtml}${lequipeHtml}${vpnHtml}
+            </span>
           </div>
         </a>
       `;
@@ -1113,8 +1123,9 @@
       const filters = [
         { id: 'all', label: `Tous (${visible.length})` },
         { id: 'live', label: 'En direct' },
+        { id: 'replay', label: `Rediffusions (${visible.filter(m => m.status === 'finished').length})` },
         { id: 'club', label: 'Mes clubs' },
-        { id: 'intl', label: 'WTT / Inter' },
+        { id: 'intl', label: 'WTT / ITTF' },
       ];
       const fRow = document.getElementById('match-filters');
       fRow.innerHTML = filters.map(f =>
@@ -1125,6 +1136,7 @@
       const filtered = visible.filter(m =>
         matchFilter === 'all' ? true :
         matchFilter === 'live' ? m.status === 'live' :
+        matchFilter === 'replay' ? m.status === 'finished' :
         matchFilter === 'club' ? m.category === 'CLUB' : m.category === 'INTL'
       );
       document.getElementById('matches-grid').innerHTML = filtered.length

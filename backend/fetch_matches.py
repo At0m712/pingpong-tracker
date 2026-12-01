@@ -243,7 +243,13 @@ def fetch_youtube_channel_streams(
                 start_dt = None
 
         if not is_live and start_dt is None:
-            continue  # Skip already-finished VODs
+            # Keep recent finished replays (VODs) if they clearly match tracked players/clubs/France
+            pub_text = _extract_yt_text(vr.get("publishedTimeText")).lower()
+            is_recent_vod = any(k in pub_text for k in ("heure", "hour", "minute", "jour", "day")) and not any(
+                k in pub_text for k in ("semaine", "week", "mois", "month", "an", "year")
+            )
+            if not is_recent_vod:
+                continue
 
         players = matched_players(title)
         clubs = matched_clubs(title)
@@ -255,7 +261,7 @@ def fetch_youtube_channel_streams(
         if category == "CLUB" and not clubs and not players and "pro a" not in title.lower():
             continue
 
-        status = "live" if is_live else "scheduled"
+        status = "live" if is_live else ("scheduled" if start_dt is not None else "finished")
         start_iso = (start_dt or now_paris).isoformat(timespec="seconds")
 
         # Try splitting "Team A vs Team B" or "Team A - Team B"
