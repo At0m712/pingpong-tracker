@@ -522,7 +522,7 @@ class MainActivity : Activity() {
         val lequipeLink = resolveLequipeUrl(match)
         if (lequipeLink.isNotEmpty()) {
             heroLequipeBtn.visibility = View.VISIBLE
-            heroLequipeBtn.setOnClickListener { openLequipeAppOrWeb(lequipeLink) }
+            heroLequipeBtn.setOnClickListener { openInAppPlayer(match, preferLequipe = true) }
         } else {
             heroLequipeBtn.visibility = View.GONE
         }
@@ -537,7 +537,7 @@ class MainActivity : Activity() {
         updateHeroTickingClock()
 
         heroMatchCard.setOnClickListener {
-            if (match.url.isNotBlank()) openUrl(match.url)
+            openInAppPlayer(match, preferLequipe = false)
         }
     }
 
@@ -1249,7 +1249,17 @@ class MainActivity : Activity() {
         score2.setTextColor(if (bm.winner == 2) 0xFF059669.toInt() else p2Color)
 
         card.setOnClickListener {
-            if (bm.url.isNotBlank()) openUrl(bm.url)
+            if (bm.url.isNotBlank()) {
+                PlayerActivity.launch(
+                    context = this,
+                    title = "${bm.player1} vs ${bm.player2}",
+                    subtitle = if (bm.isLive) "EN DIRECT" else "Tableau International",
+                    youtubeUrl = bm.url,
+                    lequipeUrl = if (bm.vpnRequired) LEQUIPE_LIVE_FALLBACK_URL else "",
+                    preferLequipe = false,
+                    vpnRequired = bm.vpnRequired,
+                )
+            }
         }
     }
     // endregion
@@ -1336,17 +1346,13 @@ class MainActivity : Activity() {
         val lequipeLink = resolveLequipeUrl(match)
         if (lequipeLink.isNotEmpty()) {
             lequipeBtn.visibility = View.VISIBLE
-            lequipeBtn.setOnClickListener { openLequipeAppOrWeb(lequipeLink) }
+            lequipeBtn.setOnClickListener { openInAppPlayer(match, preferLequipe = true) }
         } else {
             lequipeBtn.visibility = View.GONE
         }
 
         card.setOnClickListener {
-            if (match.url.isNotBlank()) {
-                openUrl(match.url)
-            } else if (lequipeLink.isNotEmpty()) {
-                openLequipeAppOrWeb(lequipeLink)
-            }
+            openInAppPlayer(match, preferLequipe = false)
         }
     }
 
@@ -1582,6 +1588,23 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             Toast.makeText(this, "Impossible de partager.", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun openInAppPlayer(match: MatchItem, preferLequipe: Boolean) {
+        val lequipeLink = resolveLequipeUrl(match)
+        val ytLink = match.url.trim()
+        if (ytLink.isEmpty() && lequipeLink.isEmpty()) return
+
+        PlayerActivity.launch(
+            context = this,
+            title = MatchFormatter.formatMatchTitle(match),
+            subtitle = "${match.competition} · ${match.broadcast}".trim(' ', '·'),
+            youtubeUrl = ytLink,
+            lequipeUrl = lequipeLink,
+            preferLequipe = preferLequipe,
+            vpnRequired = match.vpnRequired,
+            vpnNote = match.vpnNote,
+        )
     }
 
     private fun resolveLequipeUrl(match: MatchItem): String {

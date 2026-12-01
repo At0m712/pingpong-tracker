@@ -1,6 +1,70 @@
 {
   "matches": [
     {
+      "id": "ittf_mtwc_2026_12_02_france_stage2",
+      "category": "INTL",
+      "competition": "ITTF Mixed Team World Cup · Phase 2",
+      "home": "France (F. & A. Lebrun, Gauzy)",
+      "away": "Phase 2 · Chengdu (Chine)",
+      "start_iso": "2026-12-02T12:00:00+01:00",
+      "status": "scheduled",
+      "score": "",
+      "followed": ["Félix Lebrun", "Alexis Lebrun", "Simon Gauzy"],
+      "broadcast": "L'Équipe Live / YouTube ITTF",
+      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "lequipe_url": "https://www.lequipe.fr/tv/",
+      "vpn_required": true,
+      "vpn_note": "VPN conseillé (YouTube FR)"
+    },
+    {
+      "id": "ittf_mtwc_2026_12_01_france_bresil",
+      "category": "INTL",
+      "competition": "ITTF Mixed Team World Cup · Grp 1",
+      "home": "France",
+      "away": "Brésil",
+      "start_iso": "2026-12-01T10:00:00+01:00",
+      "status": "finished",
+      "score": "8 - 3",
+      "followed": ["Félix Lebrun", "Alexis Lebrun", "Simon Gauzy"],
+      "broadcast": "YouTube ITTF / L'Équipe",
+      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "lequipe_url": "https://www.lequipe.fr/tv/",
+      "vpn_required": false,
+      "vpn_note": ""
+    },
+    {
+      "id": "ittf_mtwc_2026_11_30_france_gb",
+      "category": "INTL",
+      "competition": "ITTF Mixed Team World Cup · Grp 1",
+      "home": "France",
+      "away": "Grande-Bretagne",
+      "start_iso": "2026-11-30T12:00:00+01:00",
+      "status": "finished",
+      "score": "8 - 0",
+      "followed": ["Félix Lebrun", "Alexis Lebrun"],
+      "broadcast": "YouTube ITTF",
+      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "lequipe_url": "https://www.lequipe.fr/tv/",
+      "vpn_required": false,
+      "vpn_note": ""
+    },
+    {
+      "id": "ittf_mtwc_2026_11_30_france_inde",
+      "category": "INTL",
+      "competition": "ITTF Mixed Team World Cup · Grp 1",
+      "home": "France",
+      "away": "Inde",
+      "start_iso": "2026-11-30T05:00:00+01:00",
+      "status": "finished",
+      "score": "8 - 4",
+      "followed": ["Félix Lebrun", "Alexis Lebrun", "Simon Gauzy"],
+      "broadcast": "YouTube ITTF",
+      "url": "https://www.youtube.com/@ITTFWorld/streams",
+      "lequipe_url": "https://www.lequipe.fr/tv/",
+      "vpn_required": false,
+      "vpn_note": ""
+    },
+    {
       "id": "wtt_finals_hk_2026_event",
       "category": "INTL",
       "competition": "WTT Finals Hong Kong · 1/8",
@@ -108,6 +172,85 @@
     }
   ],
   "tournaments": [
+    {
+      "id": "ittf_mixed_team_wc_chengdu_2026",
+      "name": "ITTF Mixed Team World Cup",
+      "location": "Chengdu High-tech Sports Center, Chine",
+      "dates": "29 nov. – 6 déc. 2026",
+      "category": "ITTF WORLD CUP · ÉQUIPES MIXTES · EN COURS",
+      "rounds": [
+        {
+          "name": "Phase de groupes (France)",
+          "matches": [
+            {
+              "id": "it_g1",
+              "player1": "France (Lebrun / Pavade)",
+              "country1": "FRA",
+              "score1": "8",
+              "player2": "Singapour",
+              "country2": "SGP",
+              "score2": "1",
+              "status": "finished",
+              "winner": 1,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": false
+            },
+            {
+              "id": "it_g2",
+              "player1": "France (Lebrun / Gauzy)",
+              "country1": "FRA",
+              "score1": "8",
+              "player2": "Inde",
+              "country2": "IND",
+              "score2": "4",
+              "status": "finished",
+              "winner": 1,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": false
+            },
+            {
+              "id": "it_g3",
+              "player1": "France (Lebrun / Yuan)",
+              "country1": "FRA",
+              "score1": "8",
+              "player2": "Grande-Bretagne",
+              "country2": "GBR",
+              "score2": "0",
+              "status": "finished",
+              "winner": 1,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": false
+            }
+          ]
+        },
+        {
+          "name": "Phase 2 & Finales",
+          "matches": [
+            {
+              "id": "it_s2",
+              "player1": "France",
+              "country1": "FRA",
+              "score1": "",
+              "player2": "Phase 2 (2–6 déc.)",
+              "country2": "",
+              "score2": "",
+              "status": "scheduled",
+              "winner": 0,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": true
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "wtt_finals_hong_kong_2026",
       "name": "WTT Finals Hong Kong",

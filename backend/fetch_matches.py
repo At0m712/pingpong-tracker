@@ -90,6 +90,7 @@ VPN_KEYWORDS = [
 ]
 
 YOUTUBE_WTT = "https://www.youtube.com/@WTTGlobal/streams"
+YOUTUBE_ITTF = "https://www.youtube.com/@ITTFWorld/streams"
 YOUTUBE_FFTT = "https://www.youtube.com/@FFTT_Officiel/streams"
 
 USER_AGENT = (
@@ -247,8 +248,8 @@ def fetch_youtube_channel_streams(
         players = matched_players(title)
         clubs = matched_clubs(title)
 
-        # For WTT, keep only streams featuring tracked players or major live tables
-        if category == "INTL" and not players and not is_live:
+        # For WTT / ITTF, keep streams featuring tracked players, Team France, or live tables
+        if category == "INTL" and not players and not is_live and "france" not in title.lower():
             continue
         # For FFTT, keep Pro A / tracked clubs / tracked players
         if category == "CLUB" and not clubs and not players and "pro a" not in title.lower():
@@ -513,9 +514,10 @@ def main() -> int:
     updated_at = now_paris.isoformat(timespec="seconds")
     updated_label = now_paris.strftime("%d/%m %H:%M")
 
-    # 1. Auto-scraped live & upcoming YouTube streams (FFTT + WTT)
+    # 1. Auto-scraped live & upcoming YouTube streams (FFTT + WTT + ITTF)
     yt_fftt = fetch_youtube_channel_streams(YOUTUBE_FFTT, "CLUB", "YouTube FFTT", now_paris)
     yt_wtt = fetch_youtube_channel_streams(YOUTUBE_WTT, "INTL", "YouTube WTT", now_paris)
+    yt_ittf = fetch_youtube_channel_streams(YOUTUBE_ITTF, "INTL", "YouTube ITTF", now_paris)
 
     # 2. Auto-scraped WTT live scores & schedules via Playwright
     wtt_matches = fetch_wtt_via_playwright(now_paris)
@@ -523,7 +525,7 @@ def main() -> int:
     # 3. Base calendar, tournament brackets, player profiles & Pro A standings
     manual_matches, manual_tournaments, manual_players, manual_standings = load_manual_overrides(Path(args.manual))
 
-    scraped = yt_fftt + yt_wtt + wtt_matches
+    scraped = yt_fftt + yt_wtt + yt_ittf + wtt_matches
     all_matches = prune_old_finished(merge_by_id(scraped, manual_matches), now_paris)
 
     for m in all_matches:
@@ -533,7 +535,7 @@ def main() -> int:
             m["vpn_note"] = vpn_note
         if "lequipe_url" not in m:
             comp_bc = f"{m.get('competition', '')} {m.get('broadcast', '')}".lower()
-            if any(k in comp_bc for k in ("équipe", "equipe", "wtt finals", "wtt champions", "grand smash")):
+            if any(k in comp_bc for k in ("équipe", "equipe", "wtt finals", "wtt champions", "grand smash", "ittf", "mixed team")):
                 m["lequipe_url"] = "https://www.lequipe.fr/tv/"
 
     payload = {
