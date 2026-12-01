@@ -226,6 +226,21 @@
               "highlight2": false,
               "url": "https://www.youtube.com/@ITTFWorld/streams",
               "vpn_required": false
+            },
+            {
+              "id": "it_g4",
+              "player1": "France (Lebrun / Lutz)",
+              "country1": "FRA",
+              "score1": "8",
+              "player2": "Brésil",
+              "country2": "BRA",
+              "score2": "3",
+              "status": "finished",
+              "winner": 1,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": false
             }
           ]
         },
@@ -246,6 +261,55 @@
               "highlight2": false,
               "url": "https://www.youtube.com/@ITTFWorld/streams",
               "vpn_required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ittf_world_team_london_2026",
+      "name": "ITTF Mondiaux Équipes Londres",
+      "location": "Londres, Royaume-Uni",
+      "dates": "Mai 2026",
+      "category": "ITTF WORLD CHAMPIONSHIPS · BRONZE FRANCE",
+      "rounds": [
+        {
+          "name": "Quarts de finale",
+          "matches": [
+            {
+              "id": "lon_qf1",
+              "player1": "France (Lebrun / Gauzy / Coton)",
+              "country1": "FRA",
+              "score1": "3",
+              "player2": "Japon",
+              "country2": "JPN",
+              "score2": "1",
+              "status": "finished",
+              "winner": 1,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": false
+            }
+          ]
+        },
+        {
+          "name": "Demi-finale",
+          "matches": [
+            {
+              "id": "lon_sf1",
+              "player1": "France",
+              "country1": "FRA",
+              "score1": "1",
+              "player2": "Chine",
+              "country2": "CHN",
+              "score2": "3",
+              "status": "finished",
+              "winner": 2,
+              "highlight1": true,
+              "highlight2": false,
+              "url": "https://www.youtube.com/@ITTFWorld/streams",
+              "vpn_required": false
             }
           ]
         }

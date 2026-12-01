@@ -3,7 +3,7 @@
     android:id="@+id/player_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D080B">
+    android:background="#000000">
 
     <LinearLayout
         android:id="@+id/player_content"
@@ -11,11 +11,11 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Sleek Top Player Bar -->
+        <!-- Minimal Top Cinema Bar -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#160D12"
+            android:background="#12090D"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="10dp"
@@ -62,75 +62,49 @@
             </LinearLayout>
 
             <TextView
-                android:id="@+id/player_btn_external"
+                android:id="@+id/player_btn_lequipe"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_button_gold"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingHorizontal="11dp"
-                android:text="App ↗"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Source Switcher & VPN Hint Bar -->
-        <LinearLayout
-            android:id="@+id/player_source_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#1D1017"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="7dp">
-
-            <TextView
-                android:id="@+id/player_tab_youtube"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_button_gold"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:text="YouTube"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/player_tab_lequipe"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginEnd="8dp"
+                android:layout_height="30dp"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_lequipe_pill"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingHorizontal="12dp"
-                android:text="L'Équipe Live"
+                android:paddingHorizontal="10dp"
+                android:text="L'ÉQUIPE ↗"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
             <TextView
-                android:id="@+id/player_vpn_hint"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:gravity="end"
-                android:maxLines="1"
-                android:textColor="#FCD34D"
+                android:id="@+id/player_btn_external"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_button_gold"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="YT ↗"
+                android:textColor="#FFFFFF"
                 android:textSize="10sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:textStyle="bold" />
         </LinearLayout>
+
+        <!-- Optional VPN hint strip -->
+        <TextView
+            android:id="@+id/player_vpn_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#2A1B08"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textColor="#FCD34D"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <ProgressBar
             android:id="@+id/player_progress"
@@ -145,7 +119,8 @@
             android:id="@+id/player_webview"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:background="#000000" />
     </LinearLayout>
 
     <!-- Fullscreen HTML5 Video Container -->

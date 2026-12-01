@@ -522,7 +522,7 @@ class MainActivity : Activity() {
         val lequipeLink = resolveLequipeUrl(match)
         if (lequipeLink.isNotEmpty()) {
             heroLequipeBtn.visibility = View.VISIBLE
-            heroLequipeBtn.setOnClickListener { openInAppPlayer(match, preferLequipe = true) }
+            heroLequipeBtn.setOnClickListener { openLequipeAppOrWeb(lequipeLink) }
         } else {
             heroLequipeBtn.visibility = View.GONE
         }
@@ -537,7 +537,7 @@ class MainActivity : Activity() {
         updateHeroTickingClock()
 
         heroMatchCard.setOnClickListener {
-            openInAppPlayer(match, preferLequipe = false)
+            openInAppPlayer(match)
         }
     }
 
@@ -1256,7 +1256,6 @@ class MainActivity : Activity() {
                     subtitle = if (bm.isLive) "EN DIRECT" else "Tableau International",
                     youtubeUrl = bm.url,
                     lequipeUrl = if (bm.vpnRequired) LEQUIPE_LIVE_FALLBACK_URL else "",
-                    preferLequipe = false,
                     vpnRequired = bm.vpnRequired,
                 )
             }
@@ -1346,13 +1345,13 @@ class MainActivity : Activity() {
         val lequipeLink = resolveLequipeUrl(match)
         if (lequipeLink.isNotEmpty()) {
             lequipeBtn.visibility = View.VISIBLE
-            lequipeBtn.setOnClickListener { openInAppPlayer(match, preferLequipe = true) }
+            lequipeBtn.setOnClickListener { openLequipeAppOrWeb(lequipeLink) }
         } else {
             lequipeBtn.visibility = View.GONE
         }
 
         card.setOnClickListener {
-            openInAppPlayer(match, preferLequipe = false)
+            openInAppPlayer(match)
         }
     }
 
@@ -1590,10 +1589,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun openInAppPlayer(match: MatchItem, preferLequipe: Boolean) {
+    private fun openInAppPlayer(match: MatchItem) {
         val lequipeLink = resolveLequipeUrl(match)
         val ytLink = match.url.trim()
-        if (ytLink.isEmpty() && lequipeLink.isEmpty()) return
+        if (ytLink.isEmpty() && lequipeLink.isNotEmpty()) {
+            openLequipeAppOrWeb(lequipeLink)
+            return
+        }
+        if (ytLink.isEmpty()) return
 
         PlayerActivity.launch(
             context = this,
@@ -1601,7 +1604,6 @@ class MainActivity : Activity() {
             subtitle = "${match.competition} · ${match.broadcast}".trim(' ', '·'),
             youtubeUrl = ytLink,
             lequipeUrl = lequipeLink,
-            preferLequipe = preferLequipe,
             vpnRequired = match.vpnRequired,
             vpnNote = match.vpnNote,
         )

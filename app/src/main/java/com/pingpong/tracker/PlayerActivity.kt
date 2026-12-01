@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -26,16 +27,12 @@ class PlayerActivity : Activity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var fullscreenContainer: FrameLayout
     private lateinit var contentLayout: View
-    private lateinit var tabYoutube: TextView
-    private lateinit var tabLequipe: TextView
-    private lateinit var btnExternal: TextView
 
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
     private var youtubeUrl: String = ""
     private var lequipeUrl: String = ""
-    private var activeUrl: String = ""
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,7 +57,6 @@ class PlayerActivity : Activity() {
         val subtitle = intent.getStringExtra(EXTRA_SUBTITLE).orEmpty()
         youtubeUrl = intent.getStringExtra(EXTRA_YOUTUBE_URL).orEmpty()
         lequipeUrl = intent.getStringExtra(EXTRA_LEQUIPE_URL).orEmpty()
-        val preferLequipe = intent.getBooleanExtra(EXTRA_PREFER_LEQUIPE, false)
         val vpnRequired = intent.getBooleanExtra(EXTRA_VPN_REQUIRED, false)
         val vpnNote = intent.getStringExtra(EXTRA_VPN_NOTE).orEmpty()
 
@@ -68,18 +64,21 @@ class PlayerActivity : Activity() {
         findViewById<TextView>(R.id.player_subtitle).text = subtitle
         findViewById<View>(R.id.player_btn_back).setOnClickListener { finish() }
 
-        btnExternal = findViewById(R.id.player_btn_external)
-        tabYoutube = findViewById(R.id.player_tab_youtube)
-        tabLequipe = findViewById(R.id.player_tab_lequipe)
+        val btnLequipe = findViewById<TextView>(R.id.player_btn_lequipe)
+        val btnExternal = findViewById<TextView>(R.id.player_btn_external)
         val vpnHint = findViewById<TextView>(R.id.player_vpn_hint)
 
         if (vpnRequired) {
             vpnHint.visibility = View.VISIBLE
-            vpnHint.text = vpnNote.ifBlank { "VPN conseillé (YT)" }
+            vpnHint.text = vpnNote.ifBlank { "VPN conseillé sur YouTube (ou cliquez sur L'ÉQUIPE ↗)" }
         }
 
-        tabYoutube.visibility = if (youtubeUrl.isNotBlank()) View.VISIBLE else View.GONE
-        tabLequipe.visibility = if (lequipeUrl.isNotBlank()) View.VISIBLE else View.GONE
+        if (lequipeUrl.isNotBlank()) {
+            btnLequipe.visibility = View.VISIBLE
+            btnLequipe.setOnClickListener { openExternal(lequipeUrl) }
+        }
+
+        btnExternal.setOnClickListener { openExternal(youtubeUrl.ifBlank { lequipeUrl }) }
 
         progressBar = findViewById(R.id.player_progress)
         fullscreenContainer = findViewById(R.id.player_fullscreen_container)
@@ -87,13 +86,7 @@ class PlayerActivity : Activity() {
         webView = findViewById(R.id.player_webview)
 
         configureWebView()
-
-        tabYoutube.setOnClickListener { loadSource(isLequipe = false) }
-        tabLequipe.setOnClickListener { loadSource(isLequipe = true) }
-        btnExternal.setOnClickListener { openExternal(activeUrl) }
-
-        val startWithLequipe = preferLequipe && lequipeUrl.isNotBlank() || youtubeUrl.isBlank()
-        loadSource(isLequipe = startWithLequipe)
+        loadCleanYoutubePlayer(youtubeUrl)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -101,6 +94,7 @@ class PlayerActivity : Activity() {
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
+        webView.setBackgroundColor(Color.BLACK)
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -114,7 +108,6 @@ class PlayerActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
                 if (url.isNullOrBlank()) return false
-                // Keep http/https navigation inside the in-app player
                 if (url.startsWith("http://") || url.startsWith("https://")) {
                     return false
                 }
@@ -146,28 +139,62 @@ class PlayerActivity : Activity() {
         }
     }
 
-    private fun loadSource(isLequipe: Boolean) {
-        val rawUrl = if (isLequipe && lequipeUrl.isNotBlank()) lequipeUrl else youtubeUrl
-        if (rawUrl.isBlank()) return
-
-        activeUrl = rawUrl
-        tabYoutube.alpha = if (!isLequipe) 1f else 0.45f
-        tabLequipe.alpha = if (isLequipe) 1f else 0.45f
-        btnExternal.text = if (isLequipe) "App L'Équipe ↗" else "App YouTube ↗"
-
-        val loadUrl = if (!isLequipe) toYoutubeEmbedIfVideo(rawUrl) else rawUrl
-        webView.loadUrl(loadUrl)
+    /**
+     * Loads a pure distraction-free full-bleed YouTube embed (no comments, no YT chrome)
+     * for both direct video URLs and known official channels (@WTTGlobal, @ITTFWorld).
+     */
+    private fun loadCleanYoutubePlayer(url: String) {
+        if (url.isBlank()) return
+        val embedSrc = resolveCleanEmbedUrl(url)
+        if (embedSrc != null) {
+            val html = """
+                <!doctype html>
+                <html>
+                <head>
+                  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+                  <style>
+                    html, body { margin:0; padding:0; width:100%; height:100%; background:#000; overflow:hidden; }
+                    iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
+                  </style>
+                </head>
+                <body>
+                  <iframe
+                    src="$embedSrc"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    allowfullscreen>
+                  </iframe>
+                </body>
+                </html>
+            """.trimIndent()
+            webView.loadDataWithBaseURL(
+                "https://www.youtube-nocookie.com",
+                html,
+                "text/html",
+                "utf-8",
+                null,
+            )
+        } else {
+            webView.loadUrl(url)
+        }
     }
 
-    private fun toYoutubeEmbedIfVideo(url: String): String {
+    private fun resolveCleanEmbedUrl(url: String): String? {
         val videoId = Regex("(?:youtube\\.com/watch\\?v=|youtu\\.be/)([A-Za-z0-9_-]{11})")
             .find(url)
             ?.groupValues
             ?.getOrNull(1)
-        return if (videoId != null) {
-            "https://www.youtube.com/embed/$videoId?autoplay=1&playsinline=1&rel=0"
-        } else {
-            url
+        if (videoId != null) {
+            return "https://www.youtube-nocookie.com/embed/$videoId?autoplay=1&playsinline=1&rel=0&modestbranding=1"
+        }
+
+        val lower = url.lowercase()
+        val channelId = when {
+            lower.contains("@wttglobal") -> CHANNEL_WTT
+            lower.contains("@ittfworld") -> CHANNEL_ITTF
+            else -> null
+        }
+        return channelId?.let {
+            "https://www.youtube-nocookie.com/embed/live_stream?channel=$it&autoplay=1&playsinline=1&rel=0&modestbranding=1"
         }
     }
 
@@ -202,7 +229,7 @@ class PlayerActivity : Activity() {
         contentLayout.visibility = View.VISIBLE
     }
 
-    @Deprecated("Deprecated in Java")
+    @Suppress("DEPRECATION")
     override fun onBackPressed() {
         when {
             customView != null -> exitFullscreenVideo()
@@ -227,11 +254,13 @@ class PlayerActivity : Activity() {
     }
 
     companion object {
+        private const val CHANNEL_WTT = "UC9ckyA_A3MfXUa0ttxMoIZw"
+        private const val CHANNEL_ITTF = "UC2ySPiV4DZp58qQ4KES2o1g"
+
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_SUBTITLE = "subtitle"
         private const val EXTRA_YOUTUBE_URL = "youtube_url"
         private const val EXTRA_LEQUIPE_URL = "lequipe_url"
-        private const val EXTRA_PREFER_LEQUIPE = "prefer_lequipe"
         private const val EXTRA_VPN_REQUIRED = "vpn_required"
         private const val EXTRA_VPN_NOTE = "vpn_note"
 
@@ -241,7 +270,6 @@ class PlayerActivity : Activity() {
             subtitle: String,
             youtubeUrl: String,
             lequipeUrl: String = "",
-            preferLequipe: Boolean = false,
             vpnRequired: Boolean = false,
             vpnNote: String = "",
         ) {
@@ -250,7 +278,6 @@ class PlayerActivity : Activity() {
                 putExtra(EXTRA_SUBTITLE, subtitle)
                 putExtra(EXTRA_YOUTUBE_URL, youtubeUrl)
                 putExtra(EXTRA_LEQUIPE_URL, lequipeUrl)
-                putExtra(EXTRA_PREFER_LEQUIPE, preferLequipe)
                 putExtra(EXTRA_VPN_REQUIRED, vpnRequired)
                 putExtra(EXTRA_VPN_NOTE, vpnNote)
             }
