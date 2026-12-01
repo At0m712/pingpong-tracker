@@ -496,10 +496,10 @@ class MainActivity : Activity() {
         return TextView(this).apply {
             text = title
             setTextColor(color)
-            textSize = 10f
+            textSize = 11f
             letterSpacing = 0.08f
             setTypeface(null, Typeface.BOLD)
-            setPadding(dp(4), dp(8), dp(4), dp(6))
+            setPadding(dp(4), dp(16), dp(4), dp(8))
         }
     }
 
@@ -1412,7 +1412,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(if (active) R.drawable.bg_chip_active else R.drawable.bg_chip_inactive)
-            setPadding(dp(14), dp(7), dp(if (removable) 8 else 14), dp(7))
+            setPadding(dp(16), dp(8), dp(if (removable) 8 else 16), dp(8))
+            minimumHeight = dp(36)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -1424,7 +1425,7 @@ class MainActivity : Activity() {
 
         val label = TextView(this).apply {
             this.text = text
-            setTextColor(if (active) 0xFFFFFFFF.toInt() else 0xFF7A5C6B.toInt())
+            setTextColor(if (active) 0xFFFFFFFF.toInt() else 0xFF594550.toInt())
             textSize = 12f
             setTypeface(null, if (active) Typeface.BOLD else Typeface.NORMAL)
         }
@@ -1433,9 +1434,9 @@ class MainActivity : Activity() {
         if (removable && onRemove != null) {
             val closeIcon = ImageView(this).apply {
                 setImageResource(R.drawable.ic_close)
-                setColorFilter(if (active) 0xFFFFFFFF.toInt() else 0xFFA08493.toInt())
-                setPadding(dp(6), dp(2), dp(2), dp(2))
-                layoutParams = LinearLayout.LayoutParams(dp(22), dp(18))
+                setColorFilter(if (active) 0xFFFFFFFF.toInt() else 0xFF735B68.toInt())
+                setPadding(dp(8), dp(4), dp(4), dp(4))
+                layoutParams = LinearLayout.LayoutParams(dp(24), dp(24))
                 setOnClickListener { onRemove() }
             }
             container.addView(closeIcon)

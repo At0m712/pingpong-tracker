@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Pro UI Design Semantic Palette (White & Rose Quartz — WCAG AA ≥ 4.5:1) -->
     <color name="bg_light_start">#FFFFFF</color>
-    <color name="bg_light_end">#FFF3F8</color>
+    <color name="bg_light_end">#FFF5F9</color>
     <color name="bg_dark_start">#FFFFFF</color>
-    <color name="bg_dark_end">#FFF3F8</color>
-    <color name="card_surface">#EBFFFFFF</color>
-    <color name="card_border">#45F472B6</color>
-    <color name="text_primary">#1E1118</color>
-    <color name="text_secondary">#7A5C6B</color>
-    <color name="text_muted">#A08493</color>
+    <color name="bg_dark_end">#FFF5F9</color>
+
+    <!-- Tinted Neutrals (85% of UI) -->
+    <color name="card_surface">#F2FFFFFF</color>
+    <color name="card_border">#1A181115</color>
+    <color name="text_primary">#181115</color>
+    <color name="text_secondary">#594550</color>
+    <color name="text_muted">#735B68</color>
+
+    <!-- Single Primary Brand Accent (≤ 10% of UI) -->
+    <color name="accent_primary">#DB2777</color>
+    <color name="accent_soft">#FCE7F3</color>
+
+    <!-- Reserved Semantic Status Colors -->
     <color name="badge_live">#E11D48</color>
-    <color name="badge_bruille">#10B981</color>
-    <color name="badge_club">#EC4899</color>
-    <color name="badge_intl">#DB2777</color>
+    <color name="badge_bruille">#059669</color>
+    <color name="badge_club">#2563EB</color>
+    <color name="badge_intl">#D97706</color>
 </resources>

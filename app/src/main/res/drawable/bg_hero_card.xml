@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
+    <!-- Concentric outer radius: inner 8dp + padding 16dp = 24dp -->
     <gradient
         android:angle="315"
-        android:startColor="#F5FFFFFF"
-        android:centerColor="#EBFFF5F9"
-        android:endColor="#EBFFE8F2"
+        android:startColor="#FAFFFFFF"
+        android:centerColor="#F5FFF7FA"
+        android:endColor="#F2FCEBF2"
         android:type="linear" />
     <corners android:radius="24dp" />
     <stroke
-        android:width="1.2dp"
-        android:color="#66F472B6" />
+        android:width="1dp"
+        android:color="#33DB2777" />
 </shape>

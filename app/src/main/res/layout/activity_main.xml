@@ -17,19 +17,19 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Clean White & Rose Header -->
+        <!-- Clean White & Rose Header (Strict 8dp Grid + 44dp Touch Targets) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="14dp"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
             android:paddingBottom="12dp">
 
             <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginEnd="12dp"
                 android:contentDescription="Logo PingPong Tracker"
                 android:src="@drawable/ic_brand_logo" />
@@ -43,10 +43,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.06"
+                    android:letterSpacing="0.04"
                     android:text="PING TRACKER"
-                    android:textColor="#1E1118"
-                    android:textSize="17sp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -58,8 +58,8 @@
 
                     <View
                         android:id="@+id/header_status_dot"
-                        android:layout_width="6dp"
-                        android:layout_height="6dp"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
                         android:layout_marginEnd="6dp"
                         android:background="@drawable/bg_status_dot" />
 
@@ -69,33 +69,33 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:text="MAJ --:--"
-                        android:textColor="#9D4E75"
-                        android:textSize="10sp" />
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
 
             <ImageButton
                 android:id="@+id/btn_header_refresh"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/bg_button_dark"
                 android:contentDescription="Synchroniser"
-                android:padding="9dp"
+                android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_refresh"
-                android:tint="#DB2777" />
+                android:tint="@color/text_primary" />
 
             <ImageButton
                 android:id="@+id/btn_header_settings"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:background="@drawable/bg_button_dark"
                 android:contentDescription="Réglages"
-                android:padding="9dp"
+                android:padding="12dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_settings"
-                android:tint="#DB2777" />
+                android:tint="@color/text_primary" />
         </LinearLayout>
 
         <!-- Error banner -->
@@ -127,45 +127,45 @@
                 <TextView
                     android:id="@+id/quick_btn_notifs"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_chip_inactive"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="16dp"
                     android:text="Alertes"
-                    android:textColor="#9D174D"
-                    android:textSize="11.5sp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/quick_btn_widget"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="40dp"
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_chip_inactive"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="16dp"
                     android:text="+ Widget"
-                    android:textColor="#9D174D"
-                    android:textSize="11.5sp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/quick_btn_club"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_button_gold"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_chip_inactive"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="16dp"
                     android:text="+ Club"
-                    android:textColor="#FFFFFF"
-                    android:textSize="11.5sp"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </HorizontalScrollView>
@@ -1069,21 +1069,21 @@
             </ScrollView>
         </FrameLayout>
 
-        <!-- Floating Frosted White & Rose Pill Navigation -->
+        <!-- Floating Frosted Pill Navigation (Concentric 28dp outer / 4dp padding / 60dp height) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="18dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="10dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="60dp"
                 android:background="@drawable/bg_nav_pill"
                 android:elevation="6dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="6dp">
+                android:padding="4dp">
 
                 <LinearLayout
                     android:id="@+id/nav_matches"
