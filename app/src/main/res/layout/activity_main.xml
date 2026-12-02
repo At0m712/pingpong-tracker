@@ -408,18 +408,32 @@
                                 android:visibility="gone" />
 
                             <TextView
+                                android:id="@+id/hero_youtube_btn"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/bg_button_gold"
+                                android:clickable="true"
+                                android:focusable="true"
                                 android:letterSpacing="0.04"
                                 android:paddingHorizontal="12dp"
                                 android:paddingVertical="6dp"
-                                android:text="Live →"
+                                android:text="YouTube ▶"
                                 android:textColor="#FFFFFF"
                                 android:textSize="10.5sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
+
+                    <!-- Interactive Monthly Match Calendar (Pro UI Design) -->
+                    <LinearLayout
+                        android:id="@+id/home_calendar_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:background="@drawable/bg_surface_card"
+                        android:elevation="2dp"
+                        android:orientation="vertical"
+                        android:padding="16dp" />
 
                     <!-- Filter Pills -->
                     <HorizontalScrollView

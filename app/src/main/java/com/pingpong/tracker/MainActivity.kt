@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -44,6 +45,10 @@ import com.pingpong.tracker.notifications.NotificationHelper
 import com.pingpong.tracker.ui.PinkDustBackgroundView
 import com.pingpong.tracker.widget.PingPongWidgetProvider
 import com.pingpong.tracker.worker.WidgetUpdateWorker
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class MainActivity : Activity() {
@@ -101,6 +106,7 @@ class MainActivity : Activity() {
     private lateinit var heroKicker: TextView
     private lateinit var heroVpnBadge: TextView
     private lateinit var heroLequipeBtn: TextView
+    private lateinit var heroYoutubeBtn: TextView
     private lateinit var heroCountdown: TextView
     private lateinit var heroCrestHome: TextView
     private lateinit var heroHomeName: TextView
@@ -112,6 +118,7 @@ class MainActivity : Activity() {
     private lateinit var heroFollowed: TextView
 
     // Matches tab
+    private lateinit var homeCalendarContainer: LinearLayout
     private lateinit var matchesFilterChips: LinearLayout
     private lateinit var matchesEmptyText: TextView
     private lateinit var matchesListContainer: LinearLayout
@@ -163,6 +170,9 @@ class MainActivity : Activity() {
     private var selectedTournamentId: String? = null
     private var heroMatch: MatchItem? = null
     private var pendingManualSyncToast = false
+    private var calYearMonth: YearMonth = YearMonth.now()
+    private var selectedCalDate: LocalDate? = null
+    private var calInitialized = false
 
     private val clockHandler = Handler(Looper.getMainLooper())
     private val clockTicker = object : Runnable {
@@ -256,6 +266,7 @@ class MainActivity : Activity() {
         heroKicker = findViewById(R.id.hero_kicker)
         heroVpnBadge = findViewById(R.id.hero_vpn_badge)
         heroLequipeBtn = findViewById(R.id.hero_lequipe_btn)
+        heroYoutubeBtn = findViewById(R.id.hero_youtube_btn)
         heroCountdown = findViewById(R.id.hero_countdown)
         heroCrestHome = findViewById(R.id.hero_crest_home)
         heroHomeName = findViewById(R.id.hero_home_name)
@@ -266,6 +277,7 @@ class MainActivity : Activity() {
         heroAwayName = findViewById(R.id.hero_away_name)
         heroFollowed = findViewById(R.id.hero_followed)
 
+        homeCalendarContainer = findViewById(R.id.home_calendar_container)
         matchesFilterChips = findViewById(R.id.matches_filter_chips)
         matchesEmptyText = findViewById(R.id.matches_empty_text)
         matchesListContainer = findViewById(R.id.matches_list_container)
@@ -421,6 +433,8 @@ class MainActivity : Activity() {
             bindHeroCard(spotlight, trackedClubs)
         }
 
+        renderHomeCalendar(visibleMatches)
+
         matchesFilterChips.removeAllViews()
         for (filter in MatchFilter.entries) {
             matchesFilterChips.addView(
@@ -503,6 +517,45 @@ class MainActivity : Activity() {
         }
     }
 
+    private data class BroadcastPlan(
+        val showYoutube: Boolean,
+        val showLequipe: Boolean,
+        val youtubeUrl: String,
+        val lequipeUrl: String,
+        val displayLabel: String,
+    )
+
+    private fun resolveBroadcastPlan(match: MatchItem): BroadcastPlan {
+        val ytUrl = match.url.trim().takeUnless { it.contains("lequipe.fr", ignoreCase = true) }.orEmpty()
+        val leqUrl = resolveLequipeUrl(match)
+        val hasYt = ytUrl.isNotEmpty()
+        val hasLeq = leqUrl.isNotEmpty()
+        val bc = match.broadcast.lowercase(Locale.FRANCE)
+        val mentionsLeq = bc.contains("équipe") || bc.contains("equipe")
+        val mentionsYt = bc.contains("youtube") || bc.contains("yt")
+
+        if (match.isFinished) {
+            return when {
+                hasYt -> BroadcastPlan(true, false, ytUrl, "", "Rediffusion YouTube")
+                hasLeq -> BroadcastPlan(false, true, "", leqUrl, "Rediffusion L'Équipe")
+                else -> BroadcastPlan(false, false, "", "", match.broadcast.trim())
+            }
+        }
+
+        // In France, when L'Équipe holds the rights (or YouTube is geo-blocked), show ONLY L'Équipe
+        if (hasLeq && (!hasYt || match.vpnRequired || (mentionsLeq && !mentionsYt))) {
+            return BroadcastPlan(false, true, "", leqUrl, "L'Équipe Live")
+        }
+        // When broadcast only on YouTube (Pro A FFTT, WTT Feeder/Contender, etc.), show ONLY YouTube
+        if (hasYt && (!hasLeq || (mentionsYt && !mentionsLeq))) {
+            val cleanLabel = match.broadcast.trim()
+                .replace(Regex("L'Équipe Live\\s*/\\s*", RegexOption.IGNORE_CASE), "")
+                .ifEmpty { "YouTube" }
+            return BroadcastPlan(true, false, ytUrl, "", cleanLabel)
+        }
+        return BroadcastPlan(hasYt, hasLeq, ytUrl, leqUrl, match.broadcast.trim())
+    }
+
     private fun bindHeroCard(match: MatchItem, trackedClubs: List<String>) {
         heroMatch = match
         heroKicker.text = if (match.isLive) {
@@ -512,19 +565,28 @@ class MainActivity : Activity() {
         }
         heroCountdown.text = MatchFormatter.formatCountdown(match)
 
-        if (match.vpnRequired) {
+        val plan = resolveBroadcastPlan(match)
+        if (match.vpnRequired && plan.showYoutube) {
             heroVpnBadge.visibility = View.VISIBLE
             heroVpnBadge.text = match.vpnNote.trim().ifEmpty { "VPN" }
         } else {
             heroVpnBadge.visibility = View.GONE
         }
 
-        val lequipeLink = resolveLequipeUrl(match)
-        if (lequipeLink.isNotEmpty()) {
+        if (plan.showLequipe) {
             heroLequipeBtn.visibility = View.VISIBLE
-            heroLequipeBtn.setOnClickListener { openLequipeAppOrWeb(lequipeLink) }
+            heroLequipeBtn.text = if (match.isFinished) "REDIFF L'ÉQUIPE ↗" else "L'ÉQUIPE ↗"
+            heroLequipeBtn.setOnClickListener { openLequipeAppOrWeb(plan.lequipeUrl) }
         } else {
             heroLequipeBtn.visibility = View.GONE
+        }
+
+        if (plan.showYoutube) {
+            heroYoutubeBtn.visibility = View.VISIBLE
+            heroYoutubeBtn.text = if (match.isFinished) "Rediffusion ▶" else "YouTube ▶"
+            heroYoutubeBtn.setOnClickListener { openInAppPlayer(match) }
+        } else {
+            heroYoutubeBtn.visibility = View.GONE
         }
 
         bindCrest(heroCrestHome, match.home, trackedClubs)
@@ -532,12 +594,410 @@ class MainActivity : Activity() {
         heroHomeName.text = match.home
         heroAwayName.text = match.away
         heroCenterScore.text = match.score.trim().ifEmpty { "vs" }
-        heroBroadcast.text = match.broadcast.trim()
+        heroBroadcast.text = plan.displayLabel
         heroFollowed.text = match.followed.joinToString(" · ")
         updateHeroTickingClock()
 
         heroMatchCard.setOnClickListener {
+            openMatchPrimaryPlatform(match)
+        }
+    }
+
+    private fun openMatchPrimaryPlatform(match: MatchItem) {
+        val plan = resolveBroadcastPlan(match)
+        if (plan.showLequipe && !plan.showYoutube) {
+            openLequipeAppOrWeb(plan.lequipeUrl)
+        } else if (plan.showYoutube) {
             openInAppPlayer(match)
+        } else if (plan.showLequipe) {
+            openLequipeAppOrWeb(plan.lequipeUrl)
+        }
+    }
+
+    private fun renderHomeCalendar(visibleMatches: List<MatchItem>) {
+        homeCalendarContainer.removeAllViews()
+        val parisZone = ZoneId.of("Europe/Paris")
+        val byDate = LinkedHashMap<LocalDate, MutableList<MatchItem>>()
+        for (m in visibleMatches) {
+            val inst = m.startInstant() ?: continue
+            val d = inst.atZone(parisZone).toLocalDate()
+            byDate.getOrPut(d) { ArrayList() }.add(m)
+        }
+
+        val today = LocalDate.now(parisZone)
+        if (!calInitialized) {
+            calInitialized = true
+            if (byDate.containsKey(today)) {
+                calYearMonth = YearMonth.from(today)
+                selectedCalDate = today
+            } else {
+                val next = visibleMatches.firstOrNull { it.isLive || it.isScheduled }
+                val nextDate = next?.startInstant()?.atZone(parisZone)?.toLocalDate()
+                if (nextDate != null) {
+                    calYearMonth = YearMonth.from(nextDate)
+                }
+            }
+        }
+
+        // Header Row: Kicker + Month title + Prev / Today / Next buttons
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(12) }
+        }
+
+        val titleCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        titleCol.addView(TextView(this).apply {
+            text = "CALENDRIER DES MATCHS"
+            setTextColor(0xFFDB2777.toInt())
+            textSize = 10f
+            letterSpacing = 0.08f
+            setTypeface(null, Typeface.BOLD)
+        })
+        val monthFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
+        val rawMonth = calYearMonth.atDay(1).format(monthFormatter)
+        val capMonth = rawMonth.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.FRANCE) else it.toString() }
+        titleCol.addView(TextView(this).apply {
+            text = capMonth
+            setTextColor(0xFF181115.toInt())
+            textSize = 17f
+            setTypeface(null, Typeface.BOLD)
+        })
+        headerRow.addView(titleCol)
+
+        fun navBtn(label: String, onClick: () -> Unit): TextView = TextView(this).apply {
+            text = label
+            setTextColor(0xFF181115.toInt())
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            minWidth = dp(34)
+            setPadding(dp(8), dp(6), dp(8), dp(6))
+            background = GradientDrawable().apply {
+                setColor(0xFFF6F1F4.toInt())
+                cornerRadius = dp(10).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                dp(34),
+            ).apply { marginStart = dp(4) }
+            setOnClickListener { onClick() }
+        }
+
+        headerRow.addView(navBtn("‹") {
+            calYearMonth = calYearMonth.minusMonths(1)
+            renderHomeCalendar(visibleMatches)
+        })
+        headerRow.addView(navBtn("Auj.") {
+            calYearMonth = YearMonth.from(today)
+            selectedCalDate = if (byDate.containsKey(today)) today else null
+            renderHomeCalendar(visibleMatches)
+        })
+        headerRow.addView(navBtn("›") {
+            calYearMonth = calYearMonth.plusMonths(1)
+            renderHomeCalendar(visibleMatches)
+        })
+        homeCalendarContainer.addView(headerRow)
+
+        // Compact Semantic Legend Row
+        val legendRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(10) }
+        }
+        val legendItems = listOf(
+            "Direct" to 0xFFE11D48.toInt(),
+            "Clubs" to 0xFF059669.toInt(),
+            "WTT / ITTF" to 0xFFDB2777.toInt(),
+            "Terminé" to 0xFF8A6B7B.toInt(),
+        )
+        for ((lbl, col) in legendItems) {
+            val dot = View(this).apply {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(col)
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(4) }
+            }
+            val tv = TextView(this).apply {
+                text = lbl
+                setTextColor(0xFF594550.toInt())
+                textSize = 10.5f
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { marginEnd = dp(12) }
+            }
+            legendRow.addView(dot)
+            legendRow.addView(tv)
+        }
+        homeCalendarContainer.addView(legendRow)
+
+        // Weekday Headers (LUN..DIM)
+        val weekdaysRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { bottomMargin = dp(4) }
+        }
+        for (wd in listOf("LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM")) {
+            weekdaysRow.addView(TextView(this).apply {
+                text = wd
+                gravity = Gravity.CENTER
+                setTextColor(0xFF735B68.toInt())
+                textSize = 10f
+                letterSpacing = 0.05f
+                setTypeface(null, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+        }
+        homeCalendarContainer.addView(weekdaysRow)
+
+        // Monthly Grid (6 rows max, 7 columns, 46dp touch targets)
+        val firstOfMonth = calYearMonth.atDay(1)
+        val firstOffset = firstOfMonth.dayOfWeek.value - 1 // Monday = 0
+        val daysInMonth = calYearMonth.lengthOfMonth()
+        val totalCells = ((firstOffset + daysInMonth + 6) / 7) * 7
+        val startDate = firstOfMonth.minusDays(firstOffset.toLong())
+
+        var rowLayout: LinearLayout? = null
+        for (i in 0 until totalCells) {
+            if (i % 7 == 0) {
+                rowLayout = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { bottomMargin = dp(4) }
+                }
+                homeCalendarContainer.addView(rowLayout)
+            }
+
+            val cellDate = startDate.plusDays(i.toLong())
+            val isOtherMonth = cellDate.month != calYearMonth.month
+            val isToday = cellDate == today
+            val isSelected = cellDate == selectedCalDate
+            val dayMatches = byDate[cellDate].orEmpty()
+            val hasMatches = dayMatches.isNotEmpty()
+
+            val cellBg = GradientDrawable().apply {
+                cornerRadius = dp(10).toFloat()
+                when {
+                    isSelected -> {
+                        setColor(0xFFFCE7F3.toInt())
+                        setStroke(dp(1) + 1, 0xFFDB2777.toInt())
+                    }
+                    isToday -> {
+                        setColor(0x66FCE7F3)
+                        setStroke(dp(1), 0xFFDB2777.toInt())
+                    }
+                    hasMatches -> {
+                        setColor(0xFFFFFFFF.toInt())
+                        setStroke(1, 0x22181115)
+                    }
+                    else -> {
+                        setColor(0x06181115)
+                    }
+                }
+            }
+
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                background = cellBg
+                alpha = if (isOtherMonth) 0.35f else 1f
+                setPadding(dp(2), dp(6), dp(2), dp(6))
+                layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply {
+                    val m = dp(2)
+                    setMargins(m, 0, m, 0)
+                }
+                if (hasMatches) {
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        selectedCalDate = if (selectedCalDate == cellDate) null else cellDate
+                        renderHomeCalendar(visibleMatches)
+                    }
+                }
+            }
+
+            val dayNumTv = TextView(this).apply {
+                text = cellDate.dayOfMonth.toString()
+                typeface = Typeface.MONOSPACE
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setTypeface(Typeface.MONOSPACE, if (hasMatches || isToday) Typeface.BOLD else Typeface.NORMAL)
+                if (isToday) {
+                    setTextColor(0xFFFFFFFF.toInt())
+                    background = GradientDrawable().apply {
+                        setColor(0xFFDB2777.toInt())
+                        cornerRadius = dp(6).toFloat()
+                    }
+                    setPadding(dp(5), dp(1), dp(5), dp(1))
+                } else {
+                    setTextColor(if (hasMatches) 0xFF181115.toInt() else 0xFF735B68.toInt())
+                }
+            }
+            cell.addView(dayNumTv)
+
+            if (hasMatches) {
+                val dotsRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = dp(4) }
+                }
+                for (dm in dayMatches.take(4)) {
+                    val dotColor = when {
+                        dm.isLive -> 0xFFE11D48.toInt()
+                        dm.isFinished -> 0xFF8A6B7B.toInt()
+                        dm.isClub -> 0xFF059669.toInt()
+                        else -> 0xFFDB2777.toInt()
+                    }
+                    dotsRow.addView(View(this).apply {
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            setColor(dotColor)
+                        }
+                        layoutParams = LinearLayout.LayoutParams(dp(6), dp(6)).apply {
+                            marginStart = dp(1)
+                            marginEnd = dp(1)
+                        }
+                    })
+                }
+                cell.addView(dotsRow)
+            }
+
+            rowLayout?.addView(cell)
+        }
+
+        // Inline Day Detail Strip when a day with matches is selected
+        val selDate = selectedCalDate
+        val selMatches = selDate?.let { byDate[it] }.orEmpty()
+        if (selDate != null && selMatches.isNotEmpty()) {
+            homeCalendarContainer.addView(View(this).apply {
+                setBackgroundColor(0x18181115)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(1),
+                ).apply {
+                    topMargin = dp(8)
+                    bottomMargin = dp(10)
+                }
+            })
+
+            val detailHead = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = dp(8) }
+            }
+            val dayFmt = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+            val dayLabel = selDate.format(dayFmt).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+            detailHead.addView(TextView(this).apply {
+                text = "$dayLabel · ${selMatches.size} match${if (selMatches.size > 1) "s" else ""}"
+                setTextColor(0xFF181115.toInt())
+                textSize = 13f
+                setTypeface(null, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            detailHead.addView(TextView(this).apply {
+                text = "Fermer ✕"
+                setTextColor(0xFF735B68.toInt())
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setPadding(dp(8), dp(4), dp(4), dp(4))
+                setOnClickListener {
+                    selectedCalDate = null
+                    renderHomeCalendar(visibleMatches)
+                }
+            })
+            homeCalendarContainer.addView(detailHead)
+
+            val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
+            for (dm in selMatches) {
+                val itemRow = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    background = GradientDrawable().apply {
+                        setColor(0xFFFFFFFF.toInt())
+                        setStroke(1, 0x1A181115)
+                        cornerRadius = dp(12).toFloat()
+                    }
+                    setPadding(dp(12), dp(10), dp(12), dp(10))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { bottomMargin = dp(6) }
+                    setOnClickListener { openMatchPrimaryPlatform(dm) }
+                }
+
+                val infoCol = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = dp(8)
+                    }
+                }
+                val hhmm = dm.startInstant()?.atZone(parisZone)?.format(timeFmt).orEmpty()
+                val statusTag = when {
+                    dm.isLive -> "EN DIRECT"
+                    dm.isFinished -> dm.score.trim().ifEmpty { "Terminé" }
+                    else -> hhmm
+                }
+                infoCol.addView(TextView(this).apply {
+                    text = "$statusTag · ${dm.competition}".trim(' ', '·')
+                    setTextColor(if (dm.isLive) 0xFFE11D48.toInt() else 0xFF735B68.toInt())
+                    textSize = 10.5f
+                    setTypeface(null, Typeface.BOLD)
+                    maxLines = 1
+                })
+                infoCol.addView(TextView(this).apply {
+                    text = "${dm.home} vs ${dm.away}"
+                    setTextColor(0xFF181115.toInt())
+                    textSize = 13f
+                    setTypeface(null, Typeface.BOLD)
+                    maxLines = 2
+                })
+                itemRow.addView(infoCol)
+
+                val plan = resolveBroadcastPlan(dm)
+                if (plan.showLequipe && !plan.showYoutube) {
+                    itemRow.addView(TextView(this).apply {
+                        text = "L'ÉQUIPE ↗"
+                        setTextColor(0xFFFFFFFF.toInt())
+                        textSize = 10.5f
+                        setTypeface(null, Typeface.BOLD)
+                        setBackgroundResource(R.drawable.bg_lequipe_pill)
+                        setPadding(dp(10), dp(6), dp(10), dp(6))
+                        setOnClickListener { openLequipeAppOrWeb(plan.lequipeUrl) }
+                    })
+                } else if (plan.showYoutube) {
+                    itemRow.addView(TextView(this).apply {
+                        text = if (dm.isFinished) "Rediff ▶" else "YouTube ▶"
+                        setTextColor(0xFFFFFFFF.toInt())
+                        textSize = 10.5f
+                        setTypeface(null, Typeface.BOLD)
+                        setBackgroundResource(R.drawable.bg_button_gold)
+                        setPadding(dp(10), dp(6), dp(10), dp(6))
+                        setOnClickListener { openInAppPlayer(dm) }
+                    })
+                }
+                homeCalendarContainer.addView(itemRow)
+            }
         }
     }
 
@@ -1279,6 +1739,7 @@ class MainActivity : Activity() {
         val calendarBtn = card.findViewById<TextView>(R.id.item_calendar_btn)
         val shareBtn = card.findViewById<TextView>(R.id.item_share_btn)
         val lequipeBtn = card.findViewById<TextView>(R.id.item_lequipe_btn)
+        val youtubeBtn = card.findViewById<TextView>(R.id.item_youtube_btn)
 
         val badgeType = MatchFormatter.badgeType(match, trackedClubs)
         accentBar.setBackgroundColor(MatchFormatter.badgeColorHex(badgeType))
@@ -1316,7 +1777,8 @@ class MainActivity : Activity() {
             scoreAwayView.visibility = View.GONE
         }
 
-        val meta = listOf(match.followed.joinToString(" · "), match.broadcast.trim())
+        val plan = resolveBroadcastPlan(match)
+        val meta = listOf(match.followed.joinToString(" · "), plan.displayLabel)
             .filter { it.isNotEmpty() }
             .joinToString("  ·  ")
         if (meta.isBlank()) {
@@ -1326,7 +1788,7 @@ class MainActivity : Activity() {
             metaView.text = meta
         }
 
-        if (match.vpnRequired) {
+        if (match.vpnRequired && plan.showYoutube) {
             vpnBadge.visibility = View.VISIBLE
             vpnBadge.text = match.vpnNote.trim().ifEmpty { "VPN conseillé" }
         } else {
@@ -1342,16 +1804,24 @@ class MainActivity : Activity() {
 
         shareBtn.setOnClickListener { shareMatch(match) }
 
-        val lequipeLink = resolveLequipeUrl(match)
-        if (lequipeLink.isNotEmpty()) {
+        if (plan.showLequipe) {
             lequipeBtn.visibility = View.VISIBLE
-            lequipeBtn.setOnClickListener { openLequipeAppOrWeb(lequipeLink) }
+            lequipeBtn.text = if (match.isFinished) "REDIFF L'ÉQUIPE ↗" else "L'ÉQUIPE ↗"
+            lequipeBtn.setOnClickListener { openLequipeAppOrWeb(plan.lequipeUrl) }
         } else {
             lequipeBtn.visibility = View.GONE
         }
 
+        if (plan.showYoutube) {
+            youtubeBtn.visibility = View.VISIBLE
+            youtubeBtn.text = if (match.isFinished) "Rediffusion ▶" else "YouTube ▶"
+            youtubeBtn.setOnClickListener { openInAppPlayer(match) }
+        } else {
+            youtubeBtn.visibility = View.GONE
+        }
+
         card.setOnClickListener {
-            openInAppPlayer(match)
+            openMatchPrimaryPlatform(match)
         }
     }
 
