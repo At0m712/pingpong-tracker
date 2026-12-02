@@ -381,18 +381,334 @@
     .btn-lequipe {
       display: inline-flex;
       align-items: center;
-      height: 36px;
-      padding: 0 var(--s-3);
-      border-radius: 8px;
+      height: 40px;
+      padding: 0 var(--s-5);
+      border-radius: 12px;
       background: var(--lequipe);
       color: #FFFFFF;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 600;
       text-decoration: none;
-      transition: opacity 0.15s ease;
+      gap: var(--s-2);
+      transition: opacity 0.15s ease, transform 0.12s ease;
     }
 
-    .btn-lequipe:hover { opacity: 0.9; }
+    .btn-lequipe:hover { opacity: 0.92; }
+    .btn-lequipe:active { transform: scale(0.98); }
+
+    /* Interactive Homepage Calendar (Pro UI Design: 8px grid, concentric radii, tabular nums) */
+    .calendar-card {
+      margin-top: var(--s-6);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: var(--s-5);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+    }
+
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      flex-wrap: wrap;
+      margin-bottom: var(--s-4);
+    }
+
+    .cal-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+    }
+
+    .cal-month {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+      text-transform: capitalize;
+    }
+
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+    }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cal-dot.live { background: var(--live); }
+    .cal-dot.club { background: var(--bruille); }
+    .cal-dot.intl { background: var(--accent); }
+    .cal-dot.done { background: var(--text-muted); }
+
+    .cal-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      padding: var(--s-1);
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cal-nav button {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      height: 32px;
+      min-width: 32px;
+      padding: 0 var(--s-3);
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .cal-nav button:hover {
+      background: #FFFFFF;
+      color: var(--accent);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--s-2);
+      margin-bottom: var(--s-2);
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: var(--s-1) 0;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--s-2);
+    }
+
+    .cal-day {
+      appearance: none;
+      text-align: left;
+      font-family: var(--sans);
+      background: rgba(24, 17, 21, 0.02);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: var(--s-2);
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+      cursor: default;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      overflow: hidden;
+    }
+
+    .cal-day.other-month {
+      opacity: 0.36;
+    }
+
+    .cal-day.has-match {
+      background: #FFFFFF;
+      border-color: var(--border-subtle);
+      box-shadow: 0 1px 2px rgba(24, 17, 21, 0.03);
+      cursor: pointer;
+    }
+
+    .cal-day.has-match:hover {
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cal-day.today {
+      border-color: var(--accent);
+      background: rgba(252, 231, 243, 0.28);
+    }
+
+    .cal-day.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .cal-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-1);
+    }
+
+    .cal-num {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+
+    .cal-day.has-match .cal-num { color: var(--text-primary); }
+
+    .cal-day.today .cal-num {
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .cal-count {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .cal-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .cal-pill.live { background: var(--live-bg); color: var(--live); }
+    .cal-pill.club { background: var(--bruille-bg); color: var(--bruille); }
+    .cal-pill.done { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    .cal-pill-time {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .cal-dots {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+
+    .cal-detail {
+      margin-top: var(--s-4);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-3);
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .cal-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+    }
+
+    .cal-detail-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: capitalize;
+    }
+
+    .cal-detail-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: var(--s-3);
+    }
+
+    .cal-detail-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+    }
+
+    .cal-detail-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cal-detail-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+
+    .cal-detail-match {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
 
     /* Section Header & Filter Chips (Law of Proximity) */
     .section-head {
@@ -917,6 +1233,14 @@
       .hero-grid { grid-template-columns: 1fr; gap: var(--s-4); }
       .cards-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
+      .calendar-card { padding: var(--s-4); border-radius: 20px; }
+      .cal-weekdays, .cal-grid { gap: var(--s-1); }
+      .cal-day { min-height: 48px; padding: 6px 4px; align-items: center; }
+      .cal-day-head { justify-content: center; width: 100%; }
+      .cal-count, .cal-pills { display: none; }
+      .cal-dots { display: flex; }
+      .cal-legend { display: none; }
+      .cal-detail-list { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -960,9 +1284,10 @@
     <main>
       <section class="panel active" id="panel-matches">
         <div id="hero-slot"></div>
+        <div id="calendar-slot"></div>
 
         <div class="section-head">
-          <h2 class="section-title">Calendrier &amp; Rediffusions</h2>
+          <h2 class="section-title">Matchs &amp; Rediffusions</h2>
           <div class="chip-row" id="match-filters"></div>
         </div>
 
@@ -1175,6 +1500,11 @@
     let selectedDisc = 'ALL';
     let selectedTournamentId = null;
     let clockTimer = null;
+    const _initNow = new Date();
+    let calYear = _initNow.getFullYear();
+    let calMonth = _initNow.getMonth();
+    let selectedDateKey = null;
+    let calInitialized = false;
 
     const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
@@ -1323,6 +1653,49 @@
       photoCache[name] = null;
     }
 
+    /* Smart Single-Broadcaster Resolution (shows ONLY the actual platform for France) */
+    function resolveBroadcast(m) {
+      const hasYt = Boolean(m.url && m.url.trim());
+      const hasLeq = Boolean(m.lequipe_url && m.lequipe_url.trim());
+      const bc = norm(m.broadcast || '');
+      const mentionsLeq = bc.includes('equipe');
+      const mentionsYt = bc.includes('youtube') || bc.includes('yt');
+
+      if (m.status === 'finished') {
+        if (hasYt) return { showYt: true, showLeq: false, label: 'Rediffusion YouTube ▶' };
+        if (hasLeq) return { showYt: false, showLeq: true, label: "Rediffusion L'Équipe ↗" };
+        return { showYt: false, showLeq: false, label: '' };
+      }
+
+      // Live / Scheduled: if L'Équipe holds FR broadcast (or YT is geo-blocked via VPN), show ONLY L'Équipe
+      if (hasLeq && (!hasYt || m.vpn_required || (mentionsLeq && !mentionsYt))) {
+        return { showYt: false, showLeq: true, label: "Regarder sur L'Équipe ↗" };
+      }
+      // If only YouTube (Pro A FFTT, WTT Feeder/Contender, etc.), show ONLY YouTube
+      if (hasYt && (!hasLeq || (mentionsYt && !mentionsLeq))) {
+        return { showYt: true, showLeq: false, label: 'Regarder sur YouTube ▶' };
+      }
+      return { showYt: hasYt, showLeq: hasLeq, label: 'Regarder ▶' };
+    }
+
+    function renderBroadcastActions(m, isHero) {
+      const b = resolveBroadcast(m);
+      const safeTitle = `${m.home} vs ${m.away}`.replace(/'/g, "\\'");
+      const btns = [];
+      if (b.showLeq) {
+        const cls = isHero ? 'btn-lequipe' : 'btn-mini lequipe';
+        const txt = isHero ? b.label : (m.status === 'finished' ? "Rediffusion L'Équipe ↗" : "L'Équipe ↗");
+        btns.push(`<a class="${cls}" href="${m.lequipe_url}" target="_blank" rel="noopener">${txt}</a>`);
+      }
+      if (b.showYt) {
+        const cls = isHero ? 'btn-primary' : 'btn-mini watch';
+        const txt = isHero ? b.label : (m.status === 'finished' ? 'Rediffusion ▶' : 'YouTube ▶');
+        const leqForModal = b.showLeq ? (m.lequipe_url || '') : '';
+        btns.push(`<button type="button" class="${cls}" onclick="openPlayerModal('${safeTitle}', '${m.url || ''}', '${leqForModal}')">${txt}</button>`);
+      }
+      return btns.join('');
+    }
+
     function renderMatchCard(m, clubs) {
       const scores = (m.score || '').split(/[-:–]/).map(s => s.trim()).filter(Boolean);
       const s1 = scores.length === 2 ? `<span class="mc-score">${scores[0]}</span>` : '';
@@ -1334,10 +1707,11 @@
         : m.status === 'finished'
           ? `<span class="badge">Terminé</span>`
           : `<span class="badge accent">${formatCountdown(m)}</span>`;
-      const vpnBadge = m.vpn_required ? `<span class="badge vpn">${m.vpn_note || 'VPN'}</span>` : '';
-      const meta = [...(m.followed || []), m.broadcast].filter(Boolean).join(' · ');
-      const watchLabel = m.status === 'finished' ? 'Rediffusion ▶' : 'Regarder ▶';
-      const safeTitle = `${m.home} vs ${m.away}`.replace(/'/g, "\\'");
+      const b = resolveBroadcast(m);
+      const vpnBadge = (m.vpn_required && b.showYt) ? `<span class="badge vpn">${m.vpn_note || 'VPN'}</span>` : '';
+      const platformLabel = b.showLeq && !b.showYt ? "L'Équipe Live" : (b.showYt && !b.showLeq ? (m.broadcast || 'YouTube').replace(/L'Équipe Live\s*\/\s*/i, '') : m.broadcast);
+      const meta = [...(m.followed || []), platformLabel].filter(Boolean).join(' · ');
+      const actionsHtml = renderBroadcastActions(m, false);
 
       return `
         <article class="match-card">
@@ -1364,12 +1738,7 @@
             </div>
             ${meta ? `<div class="mc-meta" style="margin-top:10px;">${meta}</div>` : ''}
           </div>
-          <div class="mc-actions">
-            <button type="button" class="btn-mini watch" onclick="openPlayerModal('${safeTitle}', '${m.url || ''}', '${m.lequipe_url || ''}')">${watchLabel}</button>
-            <div style="display:flex;gap:8px;align-items:center;">
-              ${m.lequipe_url ? `<a class="btn-mini lequipe" href="${m.lequipe_url}" target="_blank" rel="noopener">L'Équipe ↗</a>` : ''}
-            </div>
-          </div>
+          ${actionsHtml ? `<div class="mc-actions">${actionsHtml}</div>` : ''}
         </article>
       `;
     }
@@ -1381,7 +1750,9 @@
       if (!m) { slot.innerHTML = ''; return; }
 
       const isLive = m.status === 'live';
-      const safeTitle = `${m.home} vs ${m.away}`.replace(/'/g, "\\'");
+      const b = resolveBroadcast(m);
+      const showVpn = m.vpn_required && b.showYt;
+      const platformText = b.showLeq && !b.showYt ? "Diffusé sur L'Équipe" : (b.showYt && !b.showLeq ? (m.broadcast || 'YouTube').replace(/L'Équipe Live\s*\/\s*/i, '') : (m.broadcast || ''));
       slot.innerHTML = `
         <div class="hero">
           <div class="hero-top">
@@ -1390,7 +1761,7 @@
               ${isLive ? 'EN DIRECT' : 'À LA UNE'} · ${m.competition}
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              ${m.vpn_required ? `<span class="badge vpn">${m.vpn_note || 'VPN conseillé'}</span>` : ''}
+              ${showVpn ? `<span class="badge vpn">${m.vpn_note || 'VPN conseillé'}</span>` : ''}
               <span class="badge ${isLive ? 'live' : 'accent'}">${formatCountdown(m)}</span>
             </div>
           </div>
@@ -1402,7 +1773,7 @@
             <div class="hero-center">
               <div class="hero-score">${m.score || 'vs'}</div>
               <div class="clock-pill" id="hero-clock">${isLive ? 'EN COURS' : formatClock(m.start_iso)}</div>
-              <div style="font-size:12px;color:var(--text-muted);">${m.broadcast || ''}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${platformText}</div>
             </div>
             <div class="hero-side">
               <div class="crest-lg ${crestCls(m.away, clubs)}">${monogram(m.away)}</div>
@@ -1412,8 +1783,7 @@
           <div class="hero-foot">
             <div style="font-size:13px;color:var(--text-secondary);">${(m.followed || []).join(' · ')}</div>
             <div class="hero-actions">
-              ${m.lequipe_url ? `<a class="btn-lequipe" href="${m.lequipe_url}" target="_blank" rel="noopener">L'Équipe ↗</a>` : ''}
-              <button type="button" class="btn-primary" onclick="openPlayerModal('${safeTitle}', '${m.url || ''}', '${m.lequipe_url || ''}')">Voir le direct →</button>
+              ${renderBroadcastActions(m, true)}
             </div>
           </div>
         </div>
@@ -1424,6 +1794,222 @@
           if (el) el.textContent = formatClock(m.start_iso);
         }, 1000);
       }
+    }
+
+    /* Interactive Monthly Match Calendar directly on Homepage */
+    function toDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function shortCalLabel(m) {
+      const h = (m.home || '').replace(/^(CTT|SPO|AS|GV|SS|Alliance)\s+/i, '').split(/\s*\(/)[0].trim();
+      const a = (m.away || '').replace(/^(CTT|SPO|AS|GV|SS|Alliance)\s+/i, '').split(/\s*\(/)[0].trim();
+      if (norm(m.home).includes('bruille') || norm(m.away).includes('bruille')) {
+        return norm(m.home).includes('bruille') ? `Bruille · ${a}` : `${h} · Bruille`;
+      }
+      if (m.status === 'finished' && m.score) return `${h} ${m.score} ${a}`;
+      return h || m.competition || 'Match';
+    }
+
+    function calKind(m) {
+      if (m.status === 'live') return 'live';
+      if (m.status === 'finished') return 'done';
+      return m.category === 'CLUB' ? 'club' : 'intl';
+    }
+
+    function renderCalendar(visible) {
+      const slot = document.getElementById('calendar-slot');
+      if (!slot) return;
+
+      const byDate = {};
+      visible.forEach(m => {
+        const d = new Date(m.start_iso);
+        if (isNaN(d)) return;
+        const k = toDateKey(d);
+        if (!byDate[k]) byDate[k] = [];
+        byDate[k].push(m);
+      });
+
+      if (!calInitialized) {
+        calInitialized = true;
+        const todayKey = toDateKey(new Date());
+        if (byDate[todayKey]) {
+          selectedDateKey = todayKey;
+        } else {
+          const next = visible.find(m => m.status === 'live' || m.status === 'scheduled');
+          if (next) {
+            const nd = new Date(next.start_iso);
+            if (!isNaN(nd)) {
+              calYear = nd.getFullYear();
+              calMonth = nd.getMonth();
+            }
+          }
+        }
+      }
+
+      const monthDate = new Date(calYear, calMonth, 1);
+      const monthTitle = monthDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+      const firstWeekday = (monthDate.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+      const totalCells = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+      const todayKey = toDateKey(new Date());
+
+      let cellsHtml = '';
+      for (let i = 0; i < totalCells; i++) {
+        let cellDate;
+        let isOther = false;
+        if (i < firstWeekday) {
+          cellDate = new Date(calYear, calMonth - 1, daysInPrev - firstWeekday + 1 + i);
+          isOther = true;
+        } else if (i >= firstWeekday + daysInMonth) {
+          cellDate = new Date(calYear, calMonth + 1, i - (firstWeekday + daysInMonth) + 1);
+          isOther = true;
+        } else {
+          cellDate = new Date(calYear, calMonth, i - firstWeekday + 1);
+        }
+
+        const key = toDateKey(cellDate);
+        const dayMatches = byDate[key] || [];
+        const isToday = key === todayKey;
+        const isSelected = key === selectedDateKey;
+        const cls = [
+          'cal-day',
+          isOther ? 'other-month' : '',
+          dayMatches.length ? 'has-match' : '',
+          isToday ? 'today' : '',
+          isSelected ? 'selected' : '',
+        ].filter(Boolean).join(' ');
+
+        const pillsHtml = dayMatches.slice(0, 2).map(m => {
+          const d = new Date(m.start_iso);
+          const hhmm = isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+          const kind = calKind(m);
+          return `<div class="cal-pill ${kind}" title="${m.home} vs ${m.away} (${m.competition || ''})"><span class="cal-pill-time">${m.status === 'live' ? 'LIVE' : hhmm}</span><span>${shortCalLabel(m)}</span></div>`;
+        }).join('') + (dayMatches.length > 2 ? `<div class="cal-pill done">+${dayMatches.length - 2} autre${dayMatches.length - 2 > 1 ? 's' : ''}</div>` : '');
+
+        const dotsHtml = dayMatches.slice(0, 4).map(m => `<span class="cal-dot ${calKind(m)}"></span>`).join('');
+        const ariaDate = cellDate.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+        if (dayMatches.length) {
+          cellsHtml += `
+            <button type="button" class="${cls}" data-cal-key="${key}" aria-label="${ariaDate}, ${dayMatches.length} match${dayMatches.length > 1 ? 's' : ''}">
+              <div class="cal-day-head">
+                <span class="cal-num">${cellDate.getDate()}</span>
+                ${dayMatches.length > 1 ? `<span class="cal-count">${dayMatches.length}</span>` : ''}
+              </div>
+              <div class="cal-pills">${pillsHtml}</div>
+              <div class="cal-dots">${dotsHtml}</div>
+            </button>
+          `;
+        } else {
+          cellsHtml += `
+            <div class="${cls}" aria-label="${ariaDate}">
+              <div class="cal-day-head"><span class="cal-num">${cellDate.getDate()}</span></div>
+            </div>
+          `;
+        }
+      }
+
+      let detailHtml = '';
+      if (selectedDateKey && byDate[selectedDateKey] && byDate[selectedDateKey].length) {
+        const [yy, mm, dd] = selectedDateKey.split('-').map(Number);
+        const selLabel = new Date(yy, mm - 1, dd).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const itemsHtml = byDate[selectedDateKey].map(m => {
+          const d = new Date(m.start_iso);
+          const hhmm = isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+          const stBadge = m.status === 'live'
+            ? `<span class="badge live"><span class="dot live"></span>LIVE</span>`
+            : m.status === 'finished'
+              ? `<span class="badge">${m.score || 'Terminé'}</span>`
+              : `<span class="badge accent">${hhmm}</span>`;
+          return `
+            <div class="cal-detail-item">
+              <div class="cal-detail-info">
+                <div class="cal-detail-meta">${stBadge}<span>${m.competition || ''}</span></div>
+                <div class="cal-detail-match">${m.home} <span style="color:var(--text-muted);font-weight:500;">vs</span> ${m.away}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                ${renderBroadcastActions(m, false)}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        detailHtml = `
+          <div class="cal-detail">
+            <div class="cal-detail-head">
+              <div class="cal-detail-title">${selLabel} · ${byDate[selectedDateKey].length} match${byDate[selectedDateKey].length > 1 ? 's' : ''}</div>
+              <button type="button" class="btn-mini" id="cal-clear-day">Fermer ✕</button>
+            </div>
+            <div class="cal-detail-list">${itemsHtml}</div>
+          </div>
+        `;
+      }
+
+      slot.innerHTML = `
+        <section class="calendar-card" aria-label="Calendrier des matchs">
+          <div class="cal-head">
+            <div class="cal-title-group">
+              <div class="kicker">Calendrier des matchs</div>
+              <div class="cal-month">${monthTitle}</div>
+            </div>
+            <div class="cal-controls">
+              <div class="cal-legend" aria-hidden="true">
+                <span class="cal-legend-item"><span class="cal-dot live"></span>Direct</span>
+                <span class="cal-legend-item"><span class="cal-dot club"></span>Clubs</span>
+                <span class="cal-legend-item"><span class="cal-dot intl"></span>WTT / ITTF</span>
+                <span class="cal-legend-item"><span class="cal-dot done"></span>Terminé</span>
+              </div>
+              <div class="cal-nav">
+                <button type="button" id="cal-prev" aria-label="Mois précédent">‹</button>
+                <button type="button" id="cal-today">Aujourd'hui</button>
+                <button type="button" id="cal-next" aria-label="Mois suivant">›</button>
+              </div>
+            </div>
+          </div>
+          <div class="cal-weekdays" aria-hidden="true">
+            <div class="cal-weekday">Lun</div>
+            <div class="cal-weekday">Mar</div>
+            <div class="cal-weekday">Mer</div>
+            <div class="cal-weekday">Jeu</div>
+            <div class="cal-weekday">Ven</div>
+            <div class="cal-weekday">Sam</div>
+            <div class="cal-weekday">Dim</div>
+          </div>
+          <div class="cal-grid">${cellsHtml}</div>
+          ${detailHtml}
+        </section>
+      `;
+
+      document.getElementById('cal-prev').onclick = () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar(visible);
+      };
+      document.getElementById('cal-next').onclick = () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar(visible);
+      };
+      document.getElementById('cal-today').onclick = () => {
+        const now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth();
+        const tk = toDateKey(now);
+        selectedDateKey = byDate[tk] ? tk : null;
+        renderCalendar(visible);
+      };
+      const clr = document.getElementById('cal-clear-day');
+      if (clr) clr.onclick = () => { selectedDateKey = null; renderCalendar(visible); };
+
+      slot.querySelectorAll('button[data-cal-key]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.calKey;
+          selectedDateKey = selectedDateKey === k ? null : k;
+          renderCalendar(visible);
+        };
+      });
     }
 
     function renderAll() {
@@ -1443,6 +2029,7 @@
       /* TAB 1: MATCHES */
       const spotlight = visible.find(x => x.status === 'live' || x.status === 'scheduled') || visible[0];
       renderHero(visible, clubs);
+      renderCalendar(visible);
 
       const filters = [
         { id: 'all', label: `Tous (${visible.length})` },
